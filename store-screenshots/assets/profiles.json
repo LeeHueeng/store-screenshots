@@ -1,0 +1,17 @@
+{
+  "checked_on": "2026-12-15",
+  "screenshot_source": "https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications",
+  "creative_source": "https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications",
+  "profiles": {
+    "iphone-dynamic-medium": {"kind": "screenshot", "label": "iPhone with Dynamic Island (medium display)", "size": [1206, 2622], "accepted_portrait": [[1179, 2556], [1206, 2622]], "native_portrait": [[1179, 2556], [1206, 2622]], "frame": "iphone-medium"},
+    "iphone-dynamic-large": {"kind": "screenshot", "label": "iPhone with Dynamic Island (large display)", "size": [1320, 2868], "accepted_portrait": [[1260, 2736], [1290, 2796], [1320, 2868]], "native_portrait": [[1260, 2736], [1290, 2796], [1320, 2868]]},
+    "iphone-faceid-large": {"kind": "screenshot", "label": "iPhone with Face ID (large display)", "size": [1284, 2778], "accepted_portrait": [[1284, 2778], [1242, 2688]], "native_portrait": [[1284, 2778], [1242, 2688]]},
+    "iphone-duo-inner": {"kind": "screenshot", "label": "iPhone Duo (inner display)", "size": [2007, 2853], "accepted_portrait": [[2007, 2853]], "native_portrait": [[1878, 2670], [2007, 2853]], "frame": "iphone-duo-inner"},
+    "iphone-duo-outer": {"kind": "screenshot", "label": "iPhone Duo (outer display)", "size": [1398, 2034], "accepted_portrait": [[1398, 2034]], "native_portrait": [[1398, 2034]], "frame": "iphone-duo-outer"},
+    "ipad-13": {"kind": "screenshot", "label": "iPad 13-inch", "size": [2064, 2752], "accepted_portrait": [[2064, 2752], [2048, 2732]], "native_portrait": [[2064, 2752], [2048, 2732]]},
+    "apple-header": {"kind": "creative", "label": "Product page header", "size": [3840, 1646], "accepted": [[3840, 1646]], "ratio": [21, 9], "formats": ["png"], "safe_area": [1097, 493, 1646, 661]},
+    "apple-search": {"kind": "creative", "label": "Search results", "size": [3840, 2560], "min": [1920, 1280], "max": [3840, 2560], "ratio": [3, 2], "formats": ["png", "jpeg", "jpg"], "safe_area": [836, 765, 2168, 1030], "safe_area_note": "Published for the 3840x2560 maximum; scaled proportionally for smaller sizes (skill inference)."},
+    "apple-universal": {"kind": "creative", "label": "Universal header and search image", "size": [5244, 2950], "accepted": [[5244, 2950]], "png_only": true, "ratio": [16, 9], "formats": ["png"], "safe_area": [1921, 660, 1402, 962]},
+    "play-phone": {"kind": "screenshot", "label": "Google Play phone (9:16 working preset)", "size": [1080, 1920], "accepted_portrait": [[1080, 1920]], "native_portrait": [], "note": "Working preset, not exhaustive Play specification."}
+  }
+}
