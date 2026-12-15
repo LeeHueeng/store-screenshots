@@ -77,6 +77,8 @@ python3 scripts/compose_creative.py --brand work/brand.json \
   --phrase 'A short phrase' --output-dir out/creative
 ```
 
+Before designing, the skill asks how you want it made: **(1) app-matched design, agent decides** — a scene built from your app's real screens, illustrations and motifs (`--layer` places supporting art around the safe area), **(2) text + icon + background color**, or **(3) your own brief**.
+
 Each final PNG comes with a `*.guide.png` that draws the art safe area for review — never upload that one. Supply your own key art with `--art` (its focal point is moved onto the safe-area center), switch to `--tone light`, or override colors with `--accent` / `--background`. Already have finished artwork? `render_store_asset.py --profile apple-header --image art.png` only fits it to spec.
 
 ### Screenshots

@@ -76,21 +76,42 @@ python3 scripts/render_store_asset.py --profile iphone-duo-inner \
    ```
 
    결과는 출발점이다. 아이콘과 실제 화면(또는 기존 스토어 스크린샷) 2~3장을 직접 열어 앱의 주 색·배경 밝기·분위기를 확인하고, `accent`가 아이콘에서 추출된 값이면 앱 화면의 실제 강조색과 맞는지 대조해 `brand.json`을 고친다. 앱이 글꼴 파일을 싣고 있으면 `--font`로 그 글꼴을 쓴다. 앱이 이미 가진 일러스트·캐릭터·키 비주얼이 있으면 아이콘보다 그것을 주인공으로 삼는다.
-2. **중심 아이디어 하나**: 이 앱을 한 장면으로 말하면 무엇인지 정한다. 문구는 그림을 설명하지 않고 보태는 짧은 한 구절이며, 없어도 된다. 기능 목록·기기 그림·스크린샷 나열·가격·수상 문구는 넣지 않는다([references/apple-assets.md](references/apple-assets.md)의 금지 항목).
-3. **구도 만들기**: 주인공과 문구는 Art Safe Area 안에, 분위기는 캔버스 전체에 둔다.
+2. **디자인 방식 묻기**: 만들기 전에 사용자에게 세 가지 중 하나를 고르게 한다. 선택지 질문 도구가 있으면 그것으로, 없으면 번호로 묻는다. 사용자가 이미 방식을 밝혔거나 같은 앱에서 정한 적이 있으면 다시 묻지 않는다.
+
+   | 선택 | 내용 | 만드는 법 |
+   |---|---|---|
+   | **1. 앱 디자인에 맞춘 디자인 (AI 자율)** — 기본 추천 | 앱의 화면·일러스트·모티프로 장면을 구성한다. 구도·보조 그림·문구 유무를 에이전트가 정한다 | 아래 "자율 디자인" |
+   | **2. 글 + 아이콘 + 배경색** | 아이콘과 짧은 문구, 앱 색 배경만 쓰는 단순한 구성 | `compose_creative.py --design-mode simple` 그대로 |
+   | **3. 직접 작성** | 사용자가 구도·문구·색·쓸 그림을 말이나 글로 지정한다 | 받은 지시를 그대로 따르고, 빠진 항목만 묻는다 |
+
+   3번을 고르면 주인공(무엇을 가운데에), 문구(없음 포함), 배경(색·그림), 분위기, 쓸 이미지 파일을 받는다. 지시가 안전 영역이나 금지 항목(가격·수상 문구·다른 플랫폼 로고 등)과 부딪치면 만들기 전에 알린다.
+3. **자율 디자인(1번)**: 아이콘과 글자만 놓고 끝내지 않는다. 앱을 본 사람이 "이 앱이다"라고 알아볼 한 장면을 만든다.
+   - **재료 모으기**: 실제 화면 3~5장, 앱 안의 일러스트·캐릭터·사진, 아이콘에 그려진 사물, 반복되는 모양(카드, 차트, 지도 핀, 배지)을 찾는다. 화면에서 특징적인 UI 조각(카드 한 장, 위젯, 차트)을 실제 캡처에서 잘라 쓴다. 가짜 UI를 새로 그리지 않는다.
+   - **중심 아이디어 하나**: 이 앱을 한 장면으로 말하면 무엇인지 한 문장으로 정하고, 그에 맞는 구도를 고른다. 예: 주인공 사물을 가운데 두고 UI 조각이 주변에 떠 있는 구성, 앱 일러스트를 전면에 깔고 초점만 안전 영역에 두는 구성, 아이콘 속 사물을 크게 확대한 구성, 화면 조각을 비스듬히 겹쳐 깊이를 준 구성.
+   - **층 나누기**: 주인공과 문구는 Art Safe Area 안, 보조 그림은 바깥(Auxiliary Art Area)에 크기·기울기·투명도를 달리해 깊이를 만든다. 바깥 그림은 잘려도 뜻이 통해야 한다.
+   - **문구**: 그림을 설명하지 않고 보태는 짧은 한 구절이며, 그림만으로 충분하면 뺀다. 기능 목록·기기 그림·스크린샷 나열·가격·수상 문구는 넣지 않는다([references/apple-assets.md](references/apple-assets.md)의 금지 항목).
+   - **만들기**: `compose_creative.py`의 `--layer`로 보조 그림을 얹거나, 구성이 더 복잡하면 같은 안전 영역 수치로 HTML·Pillow에서 직접 그린 뒤 `render_store_asset.py --safe-area-guide`로 확인한다. 헤더·검색·공용은 비율이 다르므로 배치별로 보조 그림 위치를 다시 잡는다.
+4. **구도 만들기**:
 
    ```bash
-   # 아이콘 중심: 앱 색에서 배경을 만든다. 헤더·검색·공용 세 장을 한 번에 만든다.
-   python3 scripts/compose_creative.py --brand /absolute/work/brand.json \
+   # 2번(단순): 아이콘 + 문구 + 앱 색 배경. 헤더·검색·공용 세 장을 한 번에 만든다.
+   python3 scripts/compose_creative.py --brand /absolute/work/brand.json --design-mode simple \
      --phrase '짧은 한 구절' --output-dir /absolute/output/ko-KR/creative
+   # 1번(자율): 실제 화면에서 자른 UI 조각을 보조 그림으로 얹는다.
+   # --layer 파일 중심X 중심Y 폭(캔버스 폭 대비) 기울기(도) 투명도
+   python3 scripts/compose_creative.py --brand /absolute/work/brand.json --design-mode auto \
+     --profile apple-header \
+     --layer /absolute/work/card-a.png 0.14 0.42 0.20 -8 0.9 \
+     --layer /absolute/work/card-b.png 0.86 0.60 0.22 6 0.9 \
+     --output-dir /absolute/output/ko-KR/creative
    # 앱의 키 아트 중심: 초점(0~1)을 안전 영역 중앙으로 옮겨 캔버스를 채운다.
    python3 scripts/compose_creative.py --brand /absolute/work/brand.json --profile apple-header \
      --art /absolute/art/key-art.png --art-focus 0.5 0.4 --no-icon \
      --output-dir /absolute/output/ko-KR/creative
    ```
 
-   밝은 앱은 `--tone light`, 색을 직접 정하려면 `--accent`·`--accent2`·`--background`·`--background-end`·`--text-color`를 쓴다. 문구가 길어 읽을 수 없는 크기가 되면 실패하므로 문구를 줄인다. 이 스크립트의 구도로 부족하면(여러 요소, 일러스트 합성 등) 같은 안전 영역 수치로 HTML·Pillow에서 직접 그리고 `render_store_asset.py --safe-area-guide`로 확인한다.
-4. **확인**: 최종 PNG와 함께 나오는 `*.guide.png`(안전 영역 표시, **업로드 금지**)를 열어 주인공·문구가 선 안에 있는지, 앱 화면과 같은 앱으로 보이는지 본다. 새 디자인이면 헤더 1장을 먼저 보여주고 나머지를 만든다. 올릴 때는 ASC Preview로 기기·방향별 표시를 다시 확인한다.
+   밝은 앱은 `--tone light`, 색을 직접 정하려면 `--accent`·`--accent2`·`--background`·`--background-end`·`--text-color`를 쓴다. 문구가 길어 읽을 수 없는 크기가 되면 실패하므로 문구를 줄인다. 보조 그림이 안전 영역을 많이 덮으면 결과의 `notes`에 경고가 나온다.
+5. **확인**: 최종 PNG와 함께 나오는 `*.guide.png`(안전 영역 표시, **업로드 금지**)를 열어 주인공·문구가 선 안에 있는지, 앱 화면과 같은 앱으로 보이는지 본다. 새 디자인이면 헤더 1장을 먼저 보여주고, 고른 방식과 중심 아이디어를 한 줄로 알린 뒤 나머지를 만든다. 올릴 때는 ASC Preview로 기기·방향별 표시를 다시 확인한다.
 
 이미 **완성된 아트워크**가 있으면 디자인하지 않고 규격만 맞춘다. 이 프로파일은 기기틀이나 문구를 추가하지 않는다:
 

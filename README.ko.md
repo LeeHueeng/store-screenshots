@@ -77,6 +77,8 @@ python3 scripts/compose_creative.py --brand work/brand.json \
   --phrase '짧은 한 구절' --output-dir out/creative
 ```
 
+만들기 전에 디자인 방식을 묻습니다: **(1) 앱 디자인에 맞춘 디자인 + AI 자율 판단** — 앱의 실제 화면·일러스트·모티프로 장면을 구성(`--layer`로 안전 영역 주변에 보조 그림 배치), **(2) 글 + 아이콘 + 배경색**, **(3) 직접 작성**.
+
 최종 PNG마다 안전 영역을 그린 `*.guide.png`가 같이 나옵니다(확인용, 업로드 금지). 키 아트가 있으면 `--art`(초점을 안전 영역 중앙으로 이동), 밝은 앱은 `--tone light`, 색을 직접 정하려면 `--accent` / `--background`를 씁니다. 이미 완성된 그림은 `render_store_asset.py --profile apple-header --image art.png`로 규격만 맞춥니다.
 
 ### 스크린샷

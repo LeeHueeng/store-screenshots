@@ -99,6 +99,32 @@ def cover_with_focus(art, size, focus, target):
     return scaled.crop((left, top, left + w, top + h)), landed
 
 
+def add_layers(canvas, layers, safe_box):
+    """Supporting art (real UI fragments, illustrations, motifs) for the auxiliary area, drawn under the key art."""
+    w, h = canvas.size
+    sx, sy, sw, sh = safe_box
+    notes = []
+    for path, cx, cy, width, rotation, opacity in layers or []:
+        cx, cy, width, rotation, opacity = float(cx), float(cy), float(width), float(rotation), float(opacity)
+        if not (0 < width <= 1.5 and 0 < opacity <= 1):
+            raise ValueError("--layer WIDTH is a fraction of canvas width (0-1.5) and OPACITY is 0-1.")
+        with Image.open(path) as im:
+            layer = ImageOps.exif_transpose(im).convert("RGBA")
+        target = round(w * width)
+        layer = layer.resize((target, max(1, round(layer.height * target / layer.width))), Image.Resampling.LANCZOS)
+        if rotation:
+            layer = layer.rotate(rotation, expand=True, resample=Image.Resampling.BICUBIC)
+        if opacity < 1:
+            layer.putalpha(layer.getchannel("A").point(lambda v: round(v * opacity)))
+        x, y = round(cx * w - layer.width / 2), round(cy * h - layer.height / 2)
+        paste_with_shadow(canvas, layer, (x, y), 0.18 * opacity)
+        overlap_w = min(x + layer.width, sx + sw) - max(x, sx)
+        overlap_h = min(y + layer.height, sy + sh) - max(y, sy)
+        if overlap_w > sw * 0.35 and overlap_h > sh * 0.35:
+            notes.append(f"Layer {Path(path).name} covers much of the art safe area; check that the key art still reads.")
+    return notes
+
+
 def too_small(chosen, box_height, profile_id):
     if chosen.size < box_height * 0.11:
         raise ValueError(f"{profile_id}: the phrase only fits at an unreadable size. Use a short phrase.")
@@ -133,6 +159,7 @@ def compose(profile_id, size, args, brand):
         second = rgb(args.accent2) if args.accent2 else shift(tuple(accent[i] for i in (2, 0, 1)), lightness=0.45 if dark else 0.8)
         cx, cy = (sx + sw / 2) / w, (sy + sh / 2) / h
         canvas = atmosphere(size, base, end, [(cx, cy, 0.30, glow, 0.55), (0.10, 0.12, 0.26, second, 0.35), (0.92, 0.90, 0.30, glow, 0.30)])
+    notes += add_layers(canvas, args.layer, (sx, sy, sw, sh))
     text_color = rgb(args.text_color) if args.text_color else ((255, 255, 255) if luminance(base) < 0.4 else (17, 24, 39))
     draw = ImageDraw.Draw(canvas)
     icon_path = None if args.no_icon else (args.icon or brand.get("icon"))
@@ -205,6 +232,7 @@ def main():
     parser.add_argument("--art", help="Finished key art to fill the canvas instead of the generated background")
     parser.add_argument("--art-focus", nargs=2, type=float, default=[0.5, 0.5], metavar=("X", "Y"), help="Focal point of --art, 0-1; it is moved onto the safe-area center")
     parser.add_argument("--art-dim", type=float, help="Darken --art by 0-1 (default 0.35 when a phrase is set)")
+    parser.add_argument("--layer", nargs=6, action="append", metavar=("PATH", "X", "Y", "WIDTH", "ROTATION", "OPACITY"), help="Supporting art under the key art: image, center x/y (0-1 of canvas), width (fraction of canvas width), rotation degrees, opacity 0-1. Repeatable, drawn in order")
     parser.add_argument("--phrase", help="Optional short phrase (max two lines). Leave out when the artwork speaks for itself")
     parser.add_argument("--accent", help="Brand color (overrides brand.json)")
     parser.add_argument("--accent2", help="Second glow color")
@@ -214,6 +242,7 @@ def main():
     parser.add_argument("--text-color")
     parser.add_argument("--font", help="App's own font file, if it ships one")
     parser.add_argument("--search-size", nargs=2, type=int, metavar=("WIDTH", "HEIGHT"))
+    parser.add_argument("--design-mode", choices=["auto", "simple", "brief"], help="Which design route the user picked; recorded in the manifest")
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
     try:
@@ -239,7 +268,7 @@ def main():
             preview = canvas.copy()
             draw_safe_guide(preview, box, args.font)
             preview.save(guide, "PNG")
-            manifest = {"schema_version": 1, "profile": profile_id, "placement": "creative", "dimensions": list(size), "mode": "RGB", "format": "png", "safe_area": box, "guide_preview_not_for_upload": str(guide), "app": brand.get("name"), "brand_source": str(Path(args.brand).expanduser().resolve()) if args.brand else None, "accent": used["accent"], "icon": used["icon"], "art": str(Path(args.art).resolve()) if args.art else None, "phrase": args.phrase, "notes": notes, "requires_visual_review": True, "review_required": "Open the PNG and the guide, then check App Store Connect Preview on every device and orientation.", "output_sha256": hashlib.sha256(output.read_bytes()).hexdigest(), "spec_checked_on": CATALOG["checked_on"], "spec_source": CATALOG["creative_source"]}
+            manifest = {"schema_version": 1, "profile": profile_id, "placement": "creative", "dimensions": list(size), "mode": "RGB", "format": "png", "safe_area": box, "guide_preview_not_for_upload": str(guide), "app": brand.get("name"), "brand_source": str(Path(args.brand).expanduser().resolve()) if args.brand else None, "accent": used["accent"], "icon": used["icon"], "art": str(Path(args.art).resolve()) if args.art else None, "layers": [l[0] for l in args.layer or []], "design_mode": args.design_mode, "phrase": args.phrase, "notes": notes, "requires_visual_review": True, "review_required": "Open the PNG and the guide, then check App Store Connect Preview on every device and orientation.", "output_sha256": hashlib.sha256(output.read_bytes()).hexdigest(), "spec_checked_on": CATALOG["checked_on"], "spec_source": CATALOG["creative_source"]}
             manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
             results.append({"output": str(output), "guide": str(guide), "dimensions": list(size), "safe_area": box, "notes": notes})
         print(json.dumps(results, ensure_ascii=False, indent=2))
